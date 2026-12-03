@@ -1,3 +1,5 @@
+import { createDownloadResult, getFileExtension, getNumber } from './common';
+
 (function() {
   function registerVideoHandlers() {
     window.imigiToolHandlers = window.imigiToolHandlers || {};
@@ -280,16 +282,6 @@
     const outputName = `filtered-${Date.now()}.${outputFormat}`;
     const blob = await runVideoFFmpeg(file, ['-i', inputName, '-vf', filter, '-c:v', outputFormat === 'webm' ? 'libvpx-vp9' : 'libx264', '-preset', 'veryfast', '-c:a', outputFormat === 'webm' ? 'libopus' : 'aac', '-movflags', '+faststart', outputName], outputName, outputFormat);
     return createDownloadResult(blob, `${file.name.replace(/\.[^/.]+$/, '')}-filtered.${outputFormat}`);
-  }
-
-  function getFileExtension(name) {
-    if (!name) return 'mp4';
-    const parts = name.split('.');
-    return parts.length > 1 ? parts.pop().toLowerCase() : 'mp4';
-  }
-
-  function createDownloadResult(blob, fileName) {
-    return { type: 'blob', url: URL.createObjectURL(blob), fileName };
   }
 
   window.getVideoProcessingMode = getVideoProcessingMode;

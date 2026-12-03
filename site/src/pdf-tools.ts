@@ -1,3 +1,5 @@
+import { canvasToBlob, getBaseName } from './common';
+
 (function() {
   function registerPdfHandlers() {
     window.imigiToolHandlers = window.imigiToolHandlers || {};
@@ -302,10 +304,6 @@
     });
     if (!values.length) return [0];
     return values.filter((value) => value >= 0 && value < totalPages);
-  }
-
-  function createDownloadResult(blob, fileName) {
-    return { type: 'blob', url: URL.createObjectURL(blob), fileName };
   }
 
   window.processPdfTool = processPdfTool;

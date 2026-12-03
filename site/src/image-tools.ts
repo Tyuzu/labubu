@@ -1,3 +1,16 @@
+import {
+  canvasToBlob,
+  createDownloadResult,
+  dataUrlToFile,
+  fileToDataUrl,
+  formatToExtension,
+  getBaseName,
+  getNumber,
+  getRangeValue,
+  setFormStatus,
+  ensureStatusElement
+} from './common'
+
 const workflowState = {
   queue: [],
   history: [],
@@ -471,7 +484,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         setFormStatus(form, files.length > 1 ? 'Your batch is ready to download.' : 'Your file is ready to download.', false);
       } catch (error) {
-        setFormStatus(form, error.message || 'Unable to process the file.', true);
+        setFormStatus(form, 'An error occurred while processing: ' + (error.message || error.toString()), true);
       } finally {
         if (submitButton) {
           submitButton.disabled = false;
@@ -530,27 +543,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 });
-
-function ensureStatusElement(form) {
-  const resultBlock = form.parentElement.querySelector('.result-block') || form.parentElement;
-  if (!resultBlock.querySelector('.tool-status')) {
-    const status = document.createElement('p');
-    status.className = 'tool-status';
-    status.setAttribute('aria-live', 'polite');
-    status.hidden = true;
-    resultBlock.appendChild(status);
-  }
-}
-
-function setFormStatus(form, message, isError) {
-  const block = form.parentElement;
-  const status = block.querySelector('.tool-status');
-  if (!status) return;
-  status.textContent = message;
-  status.hidden = false;
-  status.style.color = isError ? '#b91c1c' : '#166534';
-  status.style.fontWeight = '600';
-}
 
 function bindRangeValue(form) {
   const rangeInput = form.querySelector('input[type="range"]');
@@ -715,17 +707,6 @@ function displayResult(form, result) {
   }
 }
 
-function getRangeValue(form) {
-  const range = form.querySelector('input[type="range"]');
-  return range ? Number(range.value) : 0.8;
-}
-
-function getNumber(form, id, fallback) {
-  const field = form.querySelector(`#${id}`);
-  const value = field ? Number(field.value) : fallback;
-  return Number.isFinite(value) ? value : fallback;
-}
-
 async function readImage(file) {
   const dataUrl = await fileToDataUrl(file);
   return new Promise((resolve, reject) => {
@@ -734,29 +715,6 @@ async function readImage(file) {
     image.onerror = () => reject(new Error('The image could not be loaded.'));
     image.src = dataUrl;
   });
-}
-
-function fileToDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = () => reject(new Error('The file could not be read.'));
-    reader.readAsDataURL(file);
-  });
-}
-
-function dataUrlToFile(dataUrl, fileName) {
-  const [header, content] = dataUrl.split(',');
-  const mimeMatch = header.match(/data:(.*?);base64/);
-  const mime = mimeMatch ? mimeMatch[1] : 'image/png';
-  const binary = atob(content);
-  const array = new Uint8Array(binary.length);
-
-  for (let index = 0; index < binary.length; index += 1) {
-    array[index] = binary.charCodeAt(index);
-  }
-
-  return new File([array], fileName, { type: mime, lastModified: Date.now() });
 }
 
 async function fileToBase64(file) {
@@ -1153,42 +1111,4 @@ function parseExplicitOrder(rangeText, totalPages) {
   }
 
   return values.filter((value) => value >= 0 && value < totalPages);
-}
-
-function createDownloadResult(blob, fileName) {
-  return {
-    type: 'blob',
-    url: URL.createObjectURL(blob),
-    fileName
-  };
-}
-
-function getFileExtension(name) {
-  if (!name) return 'mp4';
-  const parts = name.split('.');
-  return parts.length > 1 ? parts.pop().toLowerCase() : 'mp4';
-}
-
-function canvasToBlob(canvas, format, quality = 0.8) {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob((blob) => {
-      if (!blob) {
-        reject(new Error('Unable to generate the output file.'));
-        return;
-      }
-      resolve(blob);
-    }, format, quality);
-  });
-}
-
-function getBaseName(name) {
-  const cleaned = name.split('.');
-  cleaned.pop();
-  return cleaned.join('.') || 'image';
-}
-
-function formatToExtension(format) {
-  if (format === 'image/png') return 'png';
-  if (format === 'image/webp') return 'webp';
-  return 'jpg';
 }

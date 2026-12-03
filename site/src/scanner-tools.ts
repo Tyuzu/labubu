@@ -1,3 +1,5 @@
+import { canvasToBlob, fileToDataUrl, setFormStatus } from './common';
+
 (function() {
   function registerScannerHandlers() {
     window.imigiToolHandlers = window.imigiToolHandlers || {};
