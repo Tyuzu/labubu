@@ -49,6 +49,7 @@ export function sharedLayoutPlugin() {
         .replace(/\s*<script defer src="\/static\/js\/pwa\.js"><\/script>/g, '')
         .replace(/\s*<script defer src="\/static\/js\/app\.js"><\/script>/g, '')
         .replace('</body>', '    <script type="module" src="/src/main.ts"></script>\n</body>')
+        .replace(/href="(\/[^"#?.]+)"/g, 'href="$1/"')
       return output
     },
   }
