@@ -3,17 +3,11 @@
  * Implements Network-First for HTML navigation and Cache-First for static assets.
  */
 
-const CACHE_NAME = 'imigi-v20261117';
+const CACHE_NAME = 'imigi-v20261203';
 const APP_SHELL = [
   '/',
   '/static/manifest.webmanifest',
   '/static/css/newstyle.css?v=20261104',
-  '/static/js/app.js',
-  '/static/js/image-tools.js',
-  '/static/js/pdf-tools.js',
-  '/static/js/video-tools.js',
-  '/static/js/scanner-tools.js',
-  '/static/js/pwa.js',
   '/static/icons/imigi-icon.svg'
 ];
 

@@ -44,7 +44,12 @@ export function sharedLayoutPlugin() {
       const routeBodyTagEnd = html.indexOf('>', routeBodyTagStart) + 1
       const routeHead = html.slice(0, routeBodyTagEnd)
 
-      return routeHead + layoutPrefix + '\n' + routeContent + '\n' + layoutSuffix
+      let output = routeHead + layoutPrefix + '\n' + routeContent + '\n' + layoutSuffix
+      output = output
+        .replace(/\s*<script defer src="\/static\/js\/pwa\.js"><\/script>/g, '')
+        .replace(/\s*<script defer src="\/static\/js\/app\.js"><\/script>/g, '')
+        .replace('</body>', '    <script type="module" src="/src/main.ts"></script>\n</body>')
+      return output
     },
   }
 }
