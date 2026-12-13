@@ -83,7 +83,7 @@
         function applyTheme(theme) {
             const isDark = theme === 'dark';
             document.documentElement.classList.toggle('dark', isDark);
-            document.body.classList.toggle('light-mode', isDark);
+            document.body.classList.toggle('light-mode', !isDark);
             toggleBtn.setAttribute('aria-label', isDark ? 'Switch to light theme' : 'Switch to dark theme');
             toggleBtn.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
         }
