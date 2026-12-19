@@ -78,7 +78,7 @@ func NotFoundHandler(app *infra.Deps, t *template.Template) http.HandlerFunc {
 }
 
 func StaticHandler() http.Handler {
-	return withCacheHeaders(http.StripPrefix("/static", http.FileServer(http.Dir("static"))))
+	return withCacheHeaders(http.StripPrefix("/static", http.FileServer(http.Dir("site/static"))))
 }
 
 func withCacheHeaders(next http.Handler) http.Handler {

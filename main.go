@@ -313,7 +313,7 @@ func buildStaticSite(outputDir string) error {
 		}
 	}
 
-	if err := copyDirectory("static", filepath.Join(outputDir, "static")); err != nil {
+	if err := copyDirectory(filepath.Join("site", "static"), filepath.Join(outputDir, "static")); err != nil {
 		return fmt.Errorf("copy static assets: %w", err)
 	}
 	if err := os.WriteFile(filepath.Join(outputDir, ".nojekyll"), nil, 0o644); err != nil {
