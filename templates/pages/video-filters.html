@@ -31,7 +31,7 @@
           </div>
           <div class="video-filter-grid">
             {{range $index, $filter := .VideoFilters}}
-            <button class="video-filter-card{{if eq $index 0}} is-selected{{end}}" type="button" data-filter="{{$filter.ID}}" data-filter-value="{{$filter.Filter}}" aria-pressed="{{if eq $index 0}}true{{else}}false{{end}}"{{if ge $index 12}} hidden{{end}}>
+            <button class="video-filter-card{{if eq $index 0}} is-selected{{end}}" type="button" data-filter="{{$filter.ID}}" data-filter-value="{{$filter.ID}}" aria-pressed="{{if eq $index 0}}true{{else}}false{{end}}"{{if ge $index 12}} hidden{{end}}>
               <span class="video-filter-preview filter-catalog" aria-hidden="true"></span>
               <span class="video-filter-name">{{$filter.Name}}</span>
             </button>

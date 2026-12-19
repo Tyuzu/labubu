@@ -42,6 +42,12 @@
     // --- 2. DYNAMIC ES-MODULE LOADER ---
     async function initDynamicScripts() {
         const path = window.location.pathname.replace(/\/$/, '') || '/';
+        const moduleLoaders: Record<string, () => Promise<unknown>> = {
+            'image-tools': () => import('./image-tools'),
+            'pdf-tools': () => import('./pdf-tools'),
+            'scanner-tools': () => import('./scanner-tools'),
+            'video-tools': () => import('./video-tools'),
+        };
         const modules: Record<string, string[]> = {
             '/image-tools': ['image-tools'],
             '/image-compressor': ['image-tools'],
@@ -79,7 +85,7 @@
 
         for (const moduleName of modules[path] || []) {
             try {
-                await import(`./${moduleName}`);
+                await moduleLoaders[moduleName]?.();
             } catch (error) {
                 console.warn(`[app] unable to load ${moduleName}:`, error);
             }

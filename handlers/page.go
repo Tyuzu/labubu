@@ -81,6 +81,15 @@ func StaticHandler() http.Handler {
 	return withCacheHeaders(http.StripPrefix("/static", http.FileServer(http.Dir("site/static"))))
 }
 
+func ServiceWorkerHandler() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("Service-Worker-Allowed", "/")
+		http.ServeFile(w, r, filepath.Join("site", "static", "sw.js"))
+	})
+}
+
 func withCacheHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.Path, "/static/") {

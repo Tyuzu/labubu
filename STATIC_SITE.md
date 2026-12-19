@@ -1,4 +1,6 @@
-# Static Site Build
+# Go-rendered Production HTML and Static Export
+
+Go templates and `routes.json` are the source of truth for production HTML. The Go server serves these templates directly; Vite is only used to typecheck and preview the newer frontend source/pages. Do not deploy Vite-generated HTML as the production app unless that architecture is intentionally changed.
 
 Build the complete static website into `dist/`:
 
@@ -6,10 +8,10 @@ Build the complete static website into `dist/`:
 go run . -build dist
 ```
 
-The export:
+The Go export:
 
 - Renders every route in `routes.json` to `dist/<route>/index.html`
-- Copies `static/` into `dist/static/`
+- Copies `site/static/` into `dist/static/` and places the service worker at `dist/sw.js` for root scope
 - Generates `dist/sitemap.xml`
 - Adds `.nojekyll` for GitHub Pages
 
@@ -17,7 +19,9 @@ The export:
 
 Deploy the contents of `dist/` to any static host, for example GitHub Pages, Cloudflare Pages, Netlify, or an object-storage website endpoint.
 
-The static build does not require Redis, Go, or the API server. Image, PDF, scanner, and camera operations use browser JavaScript and WebAssembly/CDN libraries where available. Server-side video/PDF fallback endpoints are intentionally unavailable in the static export.
+The exported site does not require Redis or the API server. Image, PDF, scanner, and camera operations use browser JavaScript plus third-party libraries loaded from pinned CDNs. The Go server's video/PDF API fallback endpoints are unavailable in the static export. The service worker caches local app assets and approved CDN libraries after first successful fetch; offline navigation falls back to pages visited before going offline.
+
+`package.json` contains development-only Vite and TypeScript dependencies. No npm package is required at runtime by the Go server.
 
 ## Preview
 

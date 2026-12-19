@@ -6,7 +6,7 @@
 
     if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/static/sw.js')
+            navigator.serviceWorker.register('/sw.js', { scope: '/' })
                 .then(reg => {
                     console.log('Imigi ServiceWorker registered with scope:', reg.scope);
                 })

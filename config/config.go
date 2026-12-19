@@ -58,8 +58,8 @@ func New() *Config {
 	port := envString("SERVER_HTTP_PORT", envString("PORT", "0.0.0.0:4000"))
 	return &Config{
 		SERVER_HTTP_PORT:  port,
-		ReadTimeout:       envDuration("HTTP_READ_TIMEOUT", 5*time.Second),
-		WriteTimeout:      envDuration("HTTP_WRITE_TIMEOUT", 15*time.Second),
+		ReadTimeout:       envDuration("HTTP_READ_TIMEOUT", 6*time.Minute),
+		WriteTimeout:      envDuration("HTTP_WRITE_TIMEOUT", 6*time.Minute),
 		IdleTimeout:       envDuration("HTTP_IDLE_TIMEOUT", 30*time.Second),
 		ReadHeaderTimeout: envDuration("HTTP_READ_HEADER_TIMEOUT", 5*time.Second),
 		MaxHeaderBytes:    envInt("HTTP_MAX_HEADER_BYTES", 1<<20),

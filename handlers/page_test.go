@@ -5,12 +5,33 @@ import (
 	"fmt"
 	"html/template"
 	"io/fs"
+	"net/http/httptest"
 	"path/filepath"
 	"sort"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestServiceWorkerHandlerAllowsRootScope(t *testing.T) {
+	t.Chdir("..")
+	recorder := httptest.NewRecorder()
+	request := httptest.NewRequest("GET", "/sw.js", nil)
+	ServiceWorkerHandler().ServeHTTP(recorder, request)
+
+	if recorder.Code != 200 {
+		t.Fatalf("service worker status = %d, want 200", recorder.Code)
+	}
+	if got := recorder.Header().Get("Service-Worker-Allowed"); got != "/" {
+		t.Fatalf("Service-Worker-Allowed = %q, want %q", got, "/")
+	}
+	if got := recorder.Header().Get("Cache-Control"); got != "no-cache" {
+		t.Fatalf("Cache-Control = %q, want %q", got, "no-cache")
+	}
+	if !strings.Contains(recorder.Body.String(), "CACHEABLE_CDN_HOSTS") {
+		t.Fatal("root service worker response does not contain the expected app worker")
+	}
+}
 
 func TestPageDataIncludesCurrentYear(t *testing.T) {
 	currentYear := time.Now().Year()

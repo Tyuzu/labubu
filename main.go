@@ -139,7 +139,7 @@ func withSecurityHeaders(next http.Handler) http.Handler {
 		headers.Set("X-XSS-Protection", "0")
 		headers.Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		headers.Set("Permissions-Policy", "camera=(self), microphone=(self), geolocation=()")
-		headers.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: https: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https:; connect-src 'self' https: blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'")
+		headers.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data: https: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https:; connect-src 'self' https: blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'")
 		if r.TLS != nil {
 			headers.Set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
 		}
@@ -316,6 +316,13 @@ func buildStaticSite(outputDir string) error {
 	if err := copyDirectory(filepath.Join("site", "static"), filepath.Join(outputDir, "static")); err != nil {
 		return fmt.Errorf("copy static assets: %w", err)
 	}
+	serviceWorker, err := os.ReadFile(filepath.Join("site", "static", "sw.js"))
+	if err != nil {
+		return fmt.Errorf("read service worker: %w", err)
+	}
+	if err := os.WriteFile(filepath.Join(outputDir, "sw.js"), serviceWorker, 0o644); err != nil {
+		return fmt.Errorf("write root service worker: %w", err)
+	}
 	if err := os.WriteFile(filepath.Join(outputDir, ".nojekyll"), nil, 0o644); err != nil {
 		return fmt.Errorf("write .nojekyll: %w", err)
 	}
@@ -409,6 +416,7 @@ func main() {
 		handlers.VideoProcessHandler,
 		handlers.PdfProcessHandler,
 	)
+	router.Handler(http.MethodGet, "/sw.js", handlers.ServiceWorkerHandler())
 
 	log.Printf("Server starting on port %s...", cfg.SERVER_HTTP_PORT)
 	if err := serveWithGracefulShutdown(cfg, router); err != nil {

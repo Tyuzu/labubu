@@ -3,6 +3,7 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
+	"mime"
 	"net/http"
 	"strconv"
 
@@ -19,7 +20,7 @@ func VideoProcessHandler(w http.ResponseWriter, r *http.Request, _ httprouter.Pa
 	}
 
 	w.Header().Set("Content-Type", contentType)
-	w.Header().Set("Content-Disposition", "attachment; filename=\""+fileName+"\"")
+	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": fileName}))
 	w.Header().Set("Content-Length", strconv.Itoa(len(result)))
 	_, _ = w.Write(result)
 }
@@ -32,7 +33,7 @@ func PdfProcessHandler(w http.ResponseWriter, r *http.Request, _ httprouter.Para
 	}
 
 	w.Header().Set("Content-Type", contentType)
-	w.Header().Set("Content-Disposition", "attachment; filename=\""+fileName+"\"")
+	w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": fileName}))
 	w.Header().Set("Content-Length", strconv.Itoa(len(result)))
 	_, _ = w.Write(result)
 }
@@ -45,6 +46,7 @@ func HealthHandler() http.HandlerFunc {
 			"available": status.ServerAvailable(),
 			"backends": map[string]bool{
 				"ffmpeg":      status.FFmpeg,
+				"ffprobe":     status.FFprobe,
 				"pdfcpu":      status.PDFCPU,
 				"ghostscript": status.Ghostscript,
 			},

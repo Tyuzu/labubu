@@ -1,7 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
-import { defineConfig, type Connect } from 'vite'
+import { defineConfig, type Connect, type Plugin } from 'vite'
 import { sharedLayoutPlugin } from './site/shared-layout'
 
 const projectDir = fileURLToPath(new URL('.', import.meta.url))
@@ -58,10 +58,30 @@ function routeMiddleware(): Connect.NextHandleFunction {
   }
 }
 
+function goTemplatePreviewPlugin(): Plugin {
+  return {
+    name: 'go-template-preview-entries',
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        const legacyEntry = /<script\b(?=[^>]*\bsrc=["']\/static\/js\/(?:pwa|app)\.js["'])[^>]*>\s*<\/script>/i
+        const hadLegacyEntries = legacyEntry.test(html)
+        const cleaned = html.replace(/<script\b(?=[^>]*\bsrc=["']\/static\/js\/(?:pwa|app)\.js["'])[^>]*>\s*<\/script>/gi, '')
+        if (!hadLegacyEntries || /<script\b(?=[^>]*\bsrc=["']\/src\/main\.ts["'])/i.test(cleaned)) return cleaned
+        return cleaned.replace('</body>', '    <script type="module" src="/src/main.ts"></script>\n</body>')
+      },
+    },
+    closeBundle() {
+      cpSync(resolve(siteRoot, 'static'), resolve(projectDir, 'dist', 'static'), { recursive: true })
+      cpSync(resolve(siteRoot, 'static', 'sw.js'), resolve(projectDir, 'dist', 'sw.js'))
+    },
+  }
+}
+
 export default defineConfig({
   root: siteRoot,
-  publicDir: 'static',
-  plugins: [sharedLayoutPlugin()],
+  publicDir: false,
+  plugins: [sharedLayoutPlugin(), goTemplatePreviewPlugin()],
   build: {
     outDir: '../dist',
     emptyOutDir: true,

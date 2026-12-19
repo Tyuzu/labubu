@@ -44,6 +44,7 @@ var allowedPDFMIMEs = map[string]bool{
 
 type BackendStatus struct {
 	FFmpeg       bool
+	FFprobe      bool
 	PDFCPU       bool
 	Ghostscript  bool
 	BrowserVideo bool
@@ -55,6 +56,9 @@ func CheckBackendHealth() BackendStatus {
 	if _, err := exec.LookPath("ffmpeg"); err == nil {
 		status.FFmpeg = true
 	}
+	if _, err := exec.LookPath("ffprobe"); err == nil {
+		status.FFprobe = true
+	}
 	if _, err := exec.LookPath("pdfcpu"); err == nil {
 		status.PDFCPU = true
 	}
@@ -65,7 +69,7 @@ func CheckBackendHealth() BackendStatus {
 }
 
 func (s BackendStatus) ServerAvailable() bool {
-	return s.FFmpeg || s.PDFCPU || s.Ghostscript
+	return (s.FFmpeg && s.FFprobe) || s.PDFCPU || s.Ghostscript
 }
 
 func (s BackendStatus) ServerUnavailable() bool {

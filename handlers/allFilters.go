@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"regexp"
 	"strings"
 )
 
@@ -261,8 +260,6 @@ func buildFilterMap(presets []FilterPreset) map[string][]string {
 	return out
 }
 
-var vfFlagPattern = regexp.MustCompile(`(?:-vf|-filter:v|-filter_complex)\s+(?:"([^"]*)"|'([^']*)'|([^\s]+))`)
-
 type FrontendFilter struct {
 	ID     string `json:"id"`
 	Name   string `json:"name"`
@@ -270,44 +267,16 @@ type FrontendFilter struct {
 }
 
 func FrontendVideoFilters() []FrontendFilter {
-	out := make([]FrontendFilter, 0)
-	seen := make(map[string]struct{})
-
-	for _, preset := range AllFilterPresets {
-		if preset.NeedsReview || preset.TwoInputs || preset.TwoPass {
-			continue
-		}
-
-		filter := extractVideoFilter(preset.Command)
-		if filter == "" || strings.Contains(filter, "%INPUT%") || strings.Contains(filter, "%1") {
-			continue
-		}
-
-		key := preset.ID + "\x00" + filter
-		if _, exists := seen[key]; exists {
-			continue
-		}
-		seen[key] = struct{}{}
+	ids := []string{"cinematic", "warm", "cool", "vintage", "contrast", "grayscale", "sepia", "noir", "sharp", "sunset", "dreamy"}
+	out := make([]FrontendFilter, 0, len(ids))
+	for _, id := range ids {
 		out = append(out, FrontendFilter{
-			ID:     preset.ID,
-			Name:   FilterDisplayName(preset.ID),
-			Filter: filter,
+			ID:     id,
+			Name:   FilterDisplayName(id),
+			Filter: id,
 		})
 	}
 	return out
-}
-
-func extractVideoFilter(command string) string {
-	match := vfFlagPattern.FindStringSubmatch(command)
-	if len(match) == 0 {
-		return ""
-	}
-	for i := 1; i < len(match); i++ {
-		if strings.TrimSpace(match[i]) != "" {
-			return strings.TrimSpace(match[i])
-		}
-	}
-	return ""
 }
 
 func FilterDisplayName(id string) string {
